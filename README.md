@@ -1,5 +1,11 @@
 # Dukaan AI: Smart Retail OS for small shops
 
+[![CI](https://github.com/Seven7949/smart-retail-os/actions/workflows/ci.yml/badge.svg)](https://github.com/Seven7949/smart-retail-os/actions/workflows/ci.yml)
+[![Build APK](https://github.com/Seven7949/smart-retail-os/actions/workflows/android-apk.yml/badge.svg)](https://github.com/Seven7949/smart-retail-os/actions/workflows/android-apk.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+![Platform](https://img.shields.io/badge/platform-Android-brightgreen)
+![Stack](https://img.shields.io/badge/stack-React%20Native%20%7C%20Python%20%7C%20Rust%20%7C%20AWS-informational)
+
 An Android app that gives India's ~13 million kirana stores **billing, stock and khata (credit) that think ahead**.
 It uses on-device + AWS machine learning, Hindi/English voice billing, invoice scanning, and a **tamper-proof bill
 ledger written in Rust**.
