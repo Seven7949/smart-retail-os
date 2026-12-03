@@ -44,7 +44,7 @@ export default function ItemEdit() {
         ...base, name: name.trim(), unit, pricePaise, costPaise, stockMilli: Math.round(stockNum * 1000),
         packSize: Math.max(1, Math.round(Number(pack) || 1)), leadTimeDays: Math.max(0, Math.round(Number(lead) || 0)),
       });
-      toast(t('save') + ' ✓');
+      toast('Saved');
       router.back();
     } catch (e) {
       toast(e instanceof Error ? e.message : 'Could not save', 'danger');

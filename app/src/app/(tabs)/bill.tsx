@@ -9,9 +9,10 @@ import { useAppState, useStoreInstance, useT } from '../../data/hooks';
 import { addToCart, cartTotal, lineTotal, setQty, stepFor, type Cart } from '../../domain/billing';
 import { CATEGORY_LABELS } from '../../domain/catalog';
 import { formatQty, formatRupees } from '../../domain/money';
+import { receiptText, upiUri } from '../../domain/receipt';
 import type { ChainRecord, Item, PaymentMode } from '../../domain/types';
 import { VoiceSheet } from '../../features/VoiceSheet';
-import { Badge, Button, Chip, IconCircle, Segmented, Sheet, Stepper, Tap, styles } from '../../ui/components';
+import { Badge, Button, Chip, HashStamp, IconCircle, Segmented, Sheet, Stepper, Tap, styles } from '../../ui/components';
 import { colors, radius, shadow, space, type } from '../../ui/theme';
 import { useToast } from '../../ui/toast';
 
@@ -82,14 +83,7 @@ export default function BillScreen() {
   };
 
   const names = useMemo(() => new Map(items.map((i) => [i.sku, i])), [items]);
-  const receipt = (r: ChainRecord) => [
-    `${settings.shopName || t('appName')}`,
-    new Date(r.bill.createdAt).toLocaleString('en-IN'),
-    ...r.bill.items.map((l) => `${names.get(l.sku)?.name ?? l.sku} × ${formatQty(l.qtyMilli, names.get(l.sku)?.unit ?? 'pcs')} = ${formatRupees(lineTotal(l))}`),
-    `${t('total')}: ${formatRupees(r.bill.totalPaise)} (${r.bill.paymentMode.toUpperCase()})`,
-    `Bill #${r.entry.seq} · hash ${r.entryHash.slice(0, 12)}…`,
-  ].join('\n');
-  const upiUri = (r: ChainRecord) => `upi://pay?pa=${encodeURIComponent(settings.upiId)}&pn=${encodeURIComponent(settings.shopName)}&am=${(r.bill.totalPaise / 100).toFixed(2)}&cu=INR&tn=${encodeURIComponent('Bill ' + r.entry.seq)}`;
+  const upiFor = (r: ChainRecord) => upiUri(settings.upiId, settings.shopName, r.bill.totalPaise, `Bill ${r.entry.seq}`);
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top']}>
@@ -97,7 +91,7 @@ export default function BillScreen() {
         <View style={[styles.row, { justifyContent: 'space-between', marginBottom: space.md }]}>
           <Text style={type.display}>{t('bill')}</Text>
           <Tap onPress={() => setVoiceOpen(true)} haptic accessibilityLabel={t('voiceBill')} style={[styles.row, {
-            backgroundColor: colors.accent, borderRadius: radius.pill, paddingHorizontal: space.lg, height: 44,
+            backgroundColor: colors.primary, borderRadius: radius.md, paddingHorizontal: space.lg, height: 44,
           }]}>
             <Ionicons name="mic" size={20} color="#fff" />
             <Text style={[type.bodyStrong, { color: '#fff', marginLeft: 6 }]}>{t('voiceBill')}</Text>
@@ -132,7 +126,7 @@ export default function BillScreen() {
           borderRadius: radius.lg, padding: space.lg, flexDirection: 'row', alignItems: 'center', ...shadow,
         }}>
           <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ color: '#fff', fontWeight: '800' }}>{cart.length}</Text>
+            <Text style={{ color: '#fff', fontWeight: '600' }}>{cart.length}</Text>
           </View>
           <Text style={[type.bodyStrong, { color: '#fff', marginLeft: space.md, flex: 1 }]}>{t('cart')}</Text>
           <Text style={[type.title, type.number, { color: '#fff' }]}>{formatRupees(total)}</Text>
@@ -179,16 +173,16 @@ export default function BillScreen() {
             <IconCircle name="checkmark" tone="success" size={64} />
             <Text style={[type.title, { marginTop: space.md }]}>{t('billSaved')}</Text>
             <Text style={[type.display, type.number, { marginVertical: space.sm }]}>{formatRupees(saved.bill.totalPaise)}</Text>
-            <Badge label={`#${saved.entry.seq} · ${saved.entryHash.slice(0, 10)}…`} icon="shield-checkmark" tone="success" />
-            {saved.bill.paymentMode === 'upi' && settings.upiId ? (
+            <HashStamp seq={saved.entry.seq} hash={saved.entryHash} />
+            {saved.bill.paymentMode === 'upi' && upiFor(saved) ? (
               <View style={{ alignItems: 'center', marginTop: space.lg, backgroundColor: '#fff', padding: space.lg, borderRadius: radius.lg }}>
-                <QRCode value={upiUri(saved)} size={180} />
+                <QRCode value={upiFor(saved)!} size={180} />
                 <Text style={[type.small, { marginTop: space.sm }]}>{t('scanToPay')}</Text>
               </View>
             ) : null}
             <View style={{ flexDirection: 'row', marginTop: space.lg, gap: space.sm, alignSelf: 'stretch' }}>
               <Button title={t('shareReceipt')} icon="share-social-outline" variant="secondary" style={{ flex: 1 }}
-                onPress={() => Share.share({ message: receipt(saved) }).catch(() => undefined)} />
+                onPress={() => Share.share({ message: receiptText(saved, names, settings.shopName || t('appName')) }).catch(() => undefined)} />
               <Button title={t('done')} style={{ flex: 1 }} onPress={() => setSaved(null)} />
             </View>
           </View>

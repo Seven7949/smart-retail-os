@@ -22,7 +22,7 @@ function Pulse({ active }: { active: boolean }) {
   }, [active, v]);
   return (
     <Animated.View pointerEvents="none" style={{
-      position: 'absolute', width: 96, height: 96, borderRadius: 48, backgroundColor: colors.accent,
+      position: 'absolute', width: 96, height: 96, borderRadius: 48, backgroundColor: colors.primary,
       opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.35, 0] }),
       transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [1, 1.9] }) }],
     }} />
@@ -100,7 +100,7 @@ export function VoiceSheet({ visible, onClose, onAdd }: { visible: boolean; onCl
         <View style={{ alignItems: 'center', justifyContent: 'center', width: 120, height: 120 }}>
           <Pulse active={listening} />
           <Tap onPress={start} haptic accessibilityLabel="microphone" style={{
-            width: 96, height: 96, borderRadius: 48, backgroundColor: listening ? colors.accent : colors.primary, alignItems: 'center', justifyContent: 'center',
+            width: 96, height: 96, borderRadius: 48, backgroundColor: listening ? colors.primaryDark : colors.primary, alignItems: 'center', justifyContent: 'center',
           }}>
             <Ionicons name={listening ? 'stop' : 'mic'} size={42} color="#fff" />
           </Tap>

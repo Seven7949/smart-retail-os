@@ -15,6 +15,7 @@ import Welcome from '../../app/welcome';
 import BillScreen from '../../app/(tabs)/bill';
 import Home from '../../app/(tabs)/index';
 import Khata from '../../app/(tabs)/khata';
+import Bills from '../../app/bills';
 import { VoiceSheet } from '../../features/VoiceSheet';
 
 async function makeStore() {
@@ -107,4 +108,19 @@ test('khata lists customers with balances and adds a customer', async () => {
   await fireEvent.changeText(screen.getByLabelText('Name'), 'Sunita');
   await fireEvent.press(screen.getByLabelText('Save'));
   await waitFor(() => expect(store.getState().customers).toHaveLength(2));
+});
+
+test('bill history lists bills, filters by mode and opens a receipt', async () => {
+  const store = await makeStore();
+  await store.startFresh('Test');
+  const items = store.getState().items;
+  await store.saveBill([{ sku: items[0].sku, name: items[0].name, unit: items[0].unit, qtyMilli: 1000, unitPricePaise: 5000 }], 'cash', null);
+  await store.saveBill([{ sku: items[1].sku, name: items[1].name, unit: items[1].unit, qtyMilli: 2000, unitPricePaise: 1000 }], 'upi', null);
+  await wrap(store, <Bills />);
+  expect(screen.getByText('₹70')).toBeTruthy(); // today's total
+  await fireEvent.press(screen.getAllByText('UPI')[0]);
+  expect(screen.getAllByText('₹20')).toHaveLength(2); // header total + the one UPI bill
+  expect(screen.queryByLabelText('Bill 0')).toBeNull();
+  await fireEvent.press(screen.getByLabelText('Bill 1'));
+  expect(await screen.findByLabelText(/Bill 1, hash/)).toBeTruthy();
 });

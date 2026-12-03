@@ -8,12 +8,9 @@ import { formatRupees } from '../../domain/money';
 import { dayKey } from '../../ml/calendar';
 import { Sparkline } from '../../ui/charts';
 import { Badge, Card, IconCircle, SectionHeader, Stat, Tap, styles, type IconName } from '../../ui/components';
-import { colors, radius, space, type } from '../../ui/theme';
+import { colors, space, type } from '../../ui/theme';
 
-function greeting(t: ReturnType<typeof useT>) {
-  const h = new Date().getHours();
-  return t(h < 12 ? 'goodMorning' : h < 17 ? 'goodAfternoon' : 'goodEvening');
-}
+const todayLabel = () => new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
 
 export default function Home() {
   const t = useT();
@@ -32,11 +29,11 @@ export default function Home() {
   const signed = useMemo(() => chain.filter((r) => r.signature).length, [chain]);
   const names = useMemo(() => new Map(items.map((i) => [i.sku, i.name])), [items]);
 
-  const actions: { icon: IconName; label: string; onPress: () => void; tone: 'primary' | 'accent' | 'info' | 'success' }[] = [
-    { icon: 'receipt-outline', label: t('newBill'), onPress: () => router.push('/bill'), tone: 'primary' },
-    { icon: 'mic-outline', label: t('voiceBill'), onPress: () => router.push({ pathname: '/bill', params: { voice: String(Date.now()) } }), tone: 'accent' },
-    { icon: 'scan-outline', label: t('scanInvoice'), onPress: () => router.push('/scan'), tone: 'info' },
-    { icon: 'book-outline', label: t('addUdhaar'), onPress: () => router.push('/khata'), tone: 'success' },
+  const actions: { icon: IconName; label: string; onPress: () => void }[] = [
+    { icon: 'receipt-outline', label: t('newBill'), onPress: () => router.push('/bill') },
+    { icon: 'mic-outline', label: t('voiceBill'), onPress: () => router.push({ pathname: '/bill', params: { voice: String(Date.now()) } }) },
+    { icon: 'scan-outline', label: t('scanInvoice'), onPress: () => router.push('/scan') },
+    { icon: 'book-outline', label: t('addUdhaar'), onPress: () => router.push('/khata') },
   ];
 
   const spark = insights ? [...insights.salesByDay.slice(-21).map((d) => d.paise), ...insights.forecastSalesPaise.slice(0, 7)] : [];
@@ -46,33 +43,39 @@ export default function Home() {
       <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: 120 }}>
         <View style={[styles.row, { justifyContent: 'space-between', marginBottom: space.lg }]}>
           <View style={{ flex: 1 }}>
-            <Text style={type.small}>{greeting(t)} 👋</Text>
             <Text style={type.title} numberOfLines={1}>{shopName || t('appName')}</Text>
+            <Text style={type.small}>{todayLabel()}</Text>
           </View>
           <Tap onPress={() => router.push('/settings')} accessibilityLabel={t('settings')} style={{ padding: 6 }}>
             <Ionicons name="settings-outline" size={24} color={colors.ink} />
           </Tap>
         </View>
 
-        <View style={{ backgroundColor: colors.primary, borderRadius: radius.lg, padding: space.lg, marginBottom: space.md }}>
-          <Text style={[type.label, { color: '#CFE7E3' }]}>{t('today')}</Text>
-          <Text style={[type.display, type.number, { color: '#fff', marginTop: 4 }]}>{formatRupees(today.paise)}</Text>
-          <View style={[styles.row, { marginTop: space.md }]}>
-            <Text style={[type.small, { color: '#CFE7E3' }]}>{today.count} {t('bills')} · {t('avgBill')} {formatRupees(today.avg)}</Text>
+        <Card onPress={() => router.push('/bills')}>
+          <Text style={type.label}>{t('sales')} · {t('today')}</Text>
+          <Text style={[type.display, type.number, { marginTop: 4 }]}>{formatRupees(today.paise)}</Text>
+          <View style={[styles.row, { marginTop: space.sm, justifyContent: 'space-between' }]}>
+            <Text style={[type.small, type.number]}>{today.count} {t('bills').toLowerCase()} · {t('avgBill')} {formatRupees(today.avg)}</Text>
+            <Ionicons name="chevron-forward" size={18} color={colors.muted} />
           </View>
-          {spark.length > 7 && (
-            <View style={{ marginTop: space.md }}>
-              <Sparkline values={spark} dashedFrom={spark.length - 7} color="#fff" />
-              <Text style={[type.small, { color: '#CFE7E3', marginTop: 4 }]}>{t('next7')}: {formatRupees(insights!.forecastSalesPaise.slice(0, 7).reduce((a, b) => a + b, 0), { compact: true })}</Text>
+        </Card>
+
+        {spark.length > 7 && (
+          <Card>
+            <View style={[styles.row, { justifyContent: 'space-between' }]}>
+              <Text style={type.heading}>{t('sales')}</Text>
+              <Text style={[type.small, type.number]}>{t('next7')}: {formatRupees(insights!.forecastSalesPaise.slice(0, 7).reduce((a, b) => a + b, 0), { compact: true })}</Text>
             </View>
-          )}
-        </View>
+            <Text style={[type.small, { marginBottom: space.md }]}>Last 3 weeks, then the forecast in marigold</Text>
+            <Sparkline values={spark} dashedFrom={spark.length - 7} height={96} />
+          </Card>
+        )}
 
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -space.xs }}>
           {actions.map((a) => (
             <View key={a.label} style={{ width: '50%', padding: space.xs }}>
               <Card onPress={a.onPress} style={{ marginBottom: 0, flexDirection: 'row', alignItems: 'center', padding: space.md }}>
-                <IconCircle name={a.icon} tone={a.tone} />
+                <IconCircle name={a.icon} />
                 <Text style={[type.bodyStrong, { marginLeft: space.sm, flex: 1 }]} numberOfLines={2}>{a.label}</Text>
               </Card>
             </View>
@@ -91,7 +94,7 @@ export default function Home() {
         {insights?.festival && (
           <Card style={{ backgroundColor: colors.accentSoft }}>
             <View style={styles.row}>
-              <Text style={{ fontSize: 28, marginRight: space.md }}>🪔</Text>
+              <Ionicons name="flame-outline" size={24} color={colors.accent} style={{ marginRight: space.md }} />
               <View style={{ flex: 1 }}>
                 <Text style={type.heading}>{insights.festival.name} {insights.festival.daysAway === 0 ? t('festivalToday') : t('festivalAhead', { n: insights.festival.daysAway })}</Text>
                 <Text style={[type.small, { color: colors.inkSoft, marginTop: 2 }]}>

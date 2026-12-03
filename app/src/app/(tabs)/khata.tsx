@@ -76,8 +76,8 @@ export default function Khata() {
           return (
             <Tap onPress={() => router.push({ pathname: '/customer/[id]', params: { id: c.customerId } })}
               style={{ backgroundColor: colors.card, borderRadius: radius.md, padding: space.md, marginBottom: space.sm, flexDirection: 'row', alignItems: 'center', ...shadow }}>
-              <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ color: colors.primary, fontWeight: '800', fontSize: 16 }}>{c.name.slice(0, 1).toUpperCase()}</Text>
+              <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: colors.raised, alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ color: colors.inkSoft, fontWeight: '600', fontSize: 16 }}>{c.name.slice(0, 1).toUpperCase()}</Text>
               </View>
               <View style={{ flex: 1, marginLeft: space.md }}>
                 <Text style={type.bodyStrong} numberOfLines={1}>{c.name}</Text>

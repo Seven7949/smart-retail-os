@@ -24,7 +24,6 @@ export default function InsightsScreen() {
   const insights = useInsights();
   const items = useAppState((s) => s.items);
   const lang = useAppState((s) => s.settings.lang);
-  const cloud = useAppState((s) => s.cloudInsights);
   const [tab, setTab] = useState<Tab>('forecast');
   const byS = useMemo(() => new Map(items.map((i) => [i.sku, i])), [items]);
   const top = useMemo(() => {
@@ -52,7 +51,6 @@ export default function InsightsScreen() {
   const fc = selected ? insights.forecasts[selected] : undefined;
   const item = selected ? byS.get(selected) : undefined;
   const festMarkers = fc ? fc.forecast.map((_, h) => (festivalIntensity(addDays(insights.todayKey, h + 1)) > 0.3 ? h : -1)).filter((h) => h >= 0) : [];
-  const cloudMeta = cloud?.meta as { generatedAt?: number; forecastMethod?: string } | undefined;
 
   const orderText = () => [
     `Order from ${'Dukaan AI'}:`,
@@ -62,8 +60,8 @@ export default function InsightsScreen() {
   return (
     <Screen title={t('insights')}>
       <View style={[styles.row, { marginBottom: space.md }]}>
-        <Badge icon={cloudMeta ? 'cloud-done-outline' : 'phone-portrait-outline'} tone={cloudMeta ? 'info' : 'neutral'}
-          label={cloudMeta ? `${t('cloudSource')} · ${cloudMeta.forecastMethod ?? ''}` : t('insightsSource')} />
+        <Badge icon={insights.source === 'cloud' ? 'cloud-done-outline' : 'phone-portrait-outline'} tone="neutral"
+          label={insights.source === 'cloud' ? t('cloudSource') : t('insightsSource')} />
       </View>
       <Segmented<Tab> value={tab} onChange={setTab} options={[
         { value: 'forecast', label: t('forecast') }, { value: 'reorder', label: t('reorder') },
@@ -86,7 +84,7 @@ export default function InsightsScreen() {
                 <Stat label={t('accuracy')} value={fc.accuracy !== null ? `${Math.round(fc.accuracy * 100)}%` : '—'}
                   sub={fc.baselineAccuracy !== null ? t('vsBaseline', { n: `${Math.round(fc.baselineAccuracy * 100)}%` }) : undefined} tone="success" />
               </View>
-              {festMarkers.length > 0 && <Text style={[type.small, { color: colors.accent, marginTop: space.sm }]}>🪔 {t('festivalDemand')}</Text>}
+              {festMarkers.length > 0 && <Text style={[type.small, { color: colors.accent, marginTop: space.sm }]}>{t('festivalDemand')}</Text>}
             </Card>
           )}
           <Card>
@@ -94,7 +92,7 @@ export default function InsightsScreen() {
             <View style={{ height: space.md }} />
             <Bars data={insights.forecastSalesPaise.slice(0, 7).map((p, h) => ({
               label: new Date(Date.parse(addDays(insights.todayKey, h + 1))).toLocaleDateString('en-IN', { weekday: 'short' }),
-              value: p, tone: festivalIntensity(addDays(insights.todayKey, h + 1)) > 0.3 ? colors.accent : colors.primary,
+              value: p, tone: festivalIntensity(addDays(insights.todayKey, h + 1)) > 0.3 ? colors.accent : '#D4D4D4',
             }))} />
             <Text style={[type.small, { marginTop: space.sm }]}>{formatRupees(insights.forecastSalesPaise.slice(0, 7).reduce((a, b) => a + b, 0))}</Text>
           </Card>

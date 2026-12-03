@@ -48,6 +48,7 @@ export default function RootLayout() {
             <Stack.Screen name="settings" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
             <Stack.Screen name="scan" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
             <Stack.Screen name="ledger" />
+            <Stack.Screen name="bills" />
             <Stack.Screen name="customer/[id]" />
             <Stack.Screen name="item/[sku]" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
           </Stack>

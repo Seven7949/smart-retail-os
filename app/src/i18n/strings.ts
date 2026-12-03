@@ -7,13 +7,13 @@ const en = {
   today: 'Today', sales: 'Sales', bills: 'Bills', avgBill: 'Avg bill', next7: 'Next 7 days (forecast)',
   newBill: 'New bill', voiceBill: 'Voice bill', scanInvoice: 'Scan invoice', addUdhaar: 'Add udhaar',
   reorderToday: 'Reorder today', seeAll: 'See all', allGood: 'All stocked up. Nothing to reorder today.',
-  festivalAhead: 'in {n} days', festivalToday: 'is today!', stockUp: 'Stock up on',
+  festivalAhead: 'in {n} days', festivalToday: 'is today', stockUp: 'Stock up on',
   ledgerVerified: 'Tamper-proof ledger', ledgerBroken: 'Ledger check failed', billsSecured: '{n} bills secured',
   signedCloud: '{n} signed in cloud',
   searchItems: 'Search items…', cart: 'Cart', emptyCart: 'Tap items or use voice to start a bill',
   total: 'Total', cash: 'Cash', upi: 'UPI', udhaar: 'Udhaar', chooseCustomer: 'Choose customer', saveBill: 'Save bill',
   billSaved: 'Bill saved', shareReceipt: 'Share receipt', done: 'Done', scanToPay: 'Scan to pay with any UPI app',
-  listening: 'Listening… speak naturally', tapToSpeak: 'Tap the mic and say your order',
+  listening: 'Listening… speak naturally', tapToSpeak: 'Tap the mic and say the order',
   voiceExample: 'e.g. "do kilo cheeni aur teen Maggi"', typeInstead: 'Or type it here', addToBill: 'Add to bill',
   didntCatch: "Couldn't match: {w}", askCloud: 'Ask AI (Bedrock)', heard: 'Heard',
   lowStock: 'Low stock', reorder: 'Reorder', all: 'All', daysCover: '{n} days left', inStock: 'in stock',
@@ -36,7 +36,7 @@ const en = {
   scanTitle: 'Scan supplier invoice', takePhoto: 'Take photo', fromGallery: 'From gallery', sampleInvoice: 'Use sample invoice',
   addToStock: 'Add to stock', matched: 'Matched', notMatched: 'Not matched. Tap to choose.', reading: 'Reading invoice with Textract…',
   offlineScan: 'Sign in to the cloud to read real invoices. You can try the sample invoice offline.',
-  computing: 'Crunching your numbers…', insightsSource: 'Computed on this phone', cloudSource: 'AWS nightly model',
+  computing: 'Working out forecasts…', insightsSource: 'Computed on this phone', cloudSource: 'AWS nightly model',
 };
 
 export type StringKey = keyof typeof en;
@@ -48,7 +48,7 @@ const hi: Partial<Record<StringKey, string>> = {
   today: 'आज', sales: 'बिक्री', bills: 'बिल', avgBill: 'औसत बिल', next7: 'अगले 7 दिन (अनुमान)',
   newBill: 'नया बिल', voiceBill: 'बोलकर बिल', scanInvoice: 'बिल स्कैन', addUdhaar: 'उधार जोड़ें',
   reorderToday: 'आज मंगाएँ', seeAll: 'सब देखें', allGood: 'स्टॉक पूरा है। आज कुछ मंगाने की ज़रूरत नहीं।',
-  festivalAhead: '{n} दिन में', festivalToday: 'आज है!', stockUp: 'इनका स्टॉक बढ़ाएँ',
+  festivalAhead: '{n} दिन में', festivalToday: 'आज है', stockUp: 'इनका स्टॉक बढ़ाएँ',
   ledgerVerified: 'छेड़छाड़-रहित खाता', ledgerBroken: 'खाता जाँच विफल', billsSecured: '{n} बिल सुरक्षित',
   signedCloud: '{n} क्लाउड में हस्ताक्षरित',
   searchItems: 'सामान खोजें…', cart: 'कार्ट', emptyCart: 'सामान पर टैप करें या बोलकर बिल बनाएँ',

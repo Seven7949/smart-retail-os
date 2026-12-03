@@ -1,17 +1,19 @@
 import { Platform } from 'react-native';
 
 export const colors = {
-  bg: '#F6F4EF',
+  bg: '#FAFAFA',
   card: '#FFFFFF',
-  ink: '#18212F',
-  inkSoft: '#3B4556',
-  muted: '#6B7280',
-  line: '#E8E4DA',
+  raised: '#F4F4F5',
+  ink: '#171717',
+  inkSoft: '#525252',
+  muted: '#737373',
+  line: '#EBEBEB',
   primary: '#0F766E',
   primaryDark: '#0B5B55',
   primarySoft: '#E3F1EF',
-  accent: '#E88B00',
-  accentSoft: '#FDF1DC',
+  /** Marigold: only inside the forecast/festival moments, never in the chrome. */
+  accent: '#B45309',
+  accentSoft: '#FDF3E7',
   danger: '#C62828',
   dangerSoft: '#FCE8E8',
   success: '#15803D',
@@ -29,24 +31,28 @@ export const toneColors: Record<Tone, { fg: string; bg: string }> = {
   danger: { fg: colors.danger, bg: colors.dangerSoft },
   success: { fg: colors.success, bg: colors.successSoft },
   info: { fg: colors.info, bg: colors.infoSoft },
-  neutral: { fg: colors.inkSoft, bg: '#EFEDE7' },
+  neutral: { fg: colors.inkSoft, bg: colors.raised },
 };
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 export const radius = { sm: 10, md: 14, lg: 20, pill: 999 } as const;
 
 export const type = {
-  display: { fontSize: 30, fontWeight: '800' as const, letterSpacing: -0.5, color: colors.ink },
-  title: { fontSize: 22, fontWeight: '700' as const, letterSpacing: -0.3, color: colors.ink },
-  heading: { fontSize: 17, fontWeight: '700' as const, color: colors.ink },
+  display: { fontSize: 28, fontWeight: '600' as const, letterSpacing: -0.4, color: colors.ink },
+  title: { fontSize: 20, fontWeight: '600' as const, letterSpacing: -0.2, color: colors.ink },
+  heading: { fontSize: 16, fontWeight: '600' as const, color: colors.ink },
   body: { fontSize: 15, fontWeight: '400' as const, color: colors.ink },
-  bodyStrong: { fontSize: 15, fontWeight: '600' as const, color: colors.ink },
+  bodyStrong: { fontSize: 15, fontWeight: '500' as const, color: colors.ink },
   small: { fontSize: 13, fontWeight: '400' as const, color: colors.muted },
-  label: { fontSize: 12, fontWeight: '700' as const, letterSpacing: 0.6, color: colors.muted, textTransform: 'uppercase' as const },
+  label: { fontSize: 13, fontWeight: '500' as const, color: colors.inkSoft },
+  mono: { fontFamily: 'monospace', fontSize: 12, color: colors.muted },
   number: { fontVariant: ['tabular-nums' as const] },
 };
 
 export const shadow = Platform.select({
-  android: { elevation: 2 },
-  default: { shadowColor: '#0F172A', shadowOpacity: 0.06, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } },
+  android: { elevation: 1 },
+  default: { shadowColor: '#000', shadowOpacity: 0.04, shadowRadius: 8, shadowOffset: { width: 0, height: 2 } },
 });
+
+/** One easing curve and a few durations for the whole app (unslop motion tokens). */
+export const motion = { press: 140, enter: 240 } as const;

@@ -11,7 +11,7 @@ import { CATALOG } from '../domain/catalog';
 import { generateDemoShop } from '../domain/demo';
 import { appendBill, buildChain, verifyChain, type VerifyReport } from '../domain/ledger';
 import type { Bill, ChainHead, ChainRecord, Customer, Item, PaymentMode, UdhaarTxn } from '../domain/types';
-import { computeInsights, type Insights } from '../ml/insights';
+import { computeInsights, mergeCloud, type Insights } from '../ml/insights';
 import type { Repo } from './repo';
 
 export type Lang = 'en' | 'hi';
@@ -103,7 +103,8 @@ export class Store {
   insights(now = Date.now()): Insights {
     if (this.insightsCache?.version === this.state.version) return this.insightsCache.value;
     const s = this.state;
-    const value = computeInsights(this.bills(), s.items, s.customers, s.udhaar, now);
+    const local = computeInsights(this.bills(), s.items, s.customers, s.udhaar, now);
+    const value = mergeCloud(local, s.cloudInsights, s.items, now);
     this.insightsCache = { version: s.version, value };
     return value;
   }

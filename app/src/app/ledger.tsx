@@ -5,7 +5,7 @@ import { Text, View } from 'react-native';
 import { useAppState, useLedgerStatus, useStoreInstance } from '../data/hooks';
 import { verifyChain, type VerifyReport } from '../domain/ledger';
 import { formatRupees } from '../domain/money';
-import { Badge, Button, Card, IconCircle, Screen, Tap, styles } from '../ui/components';
+import { Badge, Button, Card, HashStamp, IconCircle, Screen, Tap, styles } from '../ui/components';
 import { colors, radius, space, type } from '../ui/theme';
 import { useToast } from '../ui/toast';
 
@@ -46,7 +46,7 @@ export default function Ledger() {
     setBusy(true);
     try {
       const r = await store.api().verifyLedger();
-      setCloud(r.valid ? `Cloud (Rust signer): ${r.checked} entries valid ✓` : `Cloud found a problem at #${r.failure?.seq}: ${r.failure?.code}`);
+      setCloud(r.valid ? `Cloud (Rust signer): ${r.checked} entries valid` : `Cloud found a problem at #${r.failure?.seq}: ${r.failure?.code}`);
     } catch (e) {
       toast(e instanceof Error ? e.message : 'Cloud verify failed', 'danger');
     } finally {
@@ -87,7 +87,7 @@ export default function Ledger() {
         {settings.email ? <Button title="Verify in the cloud (Rust)" icon="cloud-outline" variant="secondary" onPress={verifyCloud} loading={busy} /> : null}
         <Button title="Tamper demo (edits a copy)" icon="bug-outline" variant="danger" onPress={tamperDemo} />
       </View>
-      {full && <Card style={{ marginTop: space.md }}><Text style={type.bodyStrong}>{full.valid ? `✓ ${full.checked} hashes, ${full.signed} signatures verified` : `✗ #${full.failure?.seq}: ${EXPLAIN[full.failure!.code]}`}</Text></Card>}
+      {full && <Card style={{ marginTop: space.md }}><Text style={type.bodyStrong}>{full.valid ? `${full.checked} hashes, ${full.signed} signatures verified` : `✗ #${full.failure?.seq}: ${EXPLAIN[full.failure!.code]}`}</Text></Card>}
       {cloud && <Card style={{ marginTop: space.md }}><Text style={type.bodyStrong}>{cloud}</Text></Card>}
       {demo && (
         <Card style={{ marginTop: space.md, backgroundColor: colors.dangerSoft }}>
@@ -102,7 +102,7 @@ export default function Ledger() {
             <Text style={type.bodyStrong}>#{r.entry.seq} · {formatRupees(r.bill.totalPaise)}</Text>
             <Badge label={r.signature ? 'signed' : 'local'} tone={r.signature ? 'success' : 'neutral'} icon={r.signature ? 'key' : 'phone-portrait-outline'} />
           </View>
-          <Text style={[type.small, { fontFamily: 'monospace', marginTop: 4 }]}>hash {r.entryHash.slice(0, 24)}…</Text>
+          <View style={{ marginTop: 4 }}><HashStamp seq={r.entry.seq} hash={r.entryHash} signed={!!r.signature} /></View>
           <Text style={[type.small, { fontFamily: 'monospace' }]}>prev {r.entry.prevHash.slice(0, 24)}…</Text>
         </View>
       ))}

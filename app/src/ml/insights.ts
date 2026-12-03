@@ -19,6 +19,8 @@ export interface ItemForecast extends ForecastResult {
 export type SegmentName = 'Champions' | 'Regulars' | 'Occasional' | 'At risk' | 'New';
 
 export interface Insights {
+  /** 'cloud' when the nightly AWS model's forecasts were merged in. */
+  readonly source: 'device' | 'cloud';
   readonly generatedAt: number;
   readonly todayKey: string;
   readonly forecasts: Record<string, ItemForecast>;
@@ -124,7 +126,55 @@ export function computeInsights(
   } : null;
 
   return {
-    generatedAt: now, todayKey, forecasts, reorder, rules, segments, segmentCounts, udhaar: risk, festival,
+    source: 'device', generatedAt: now, todayKey, forecasts, reorder, rules, segments, segmentCounts, udhaar: risk, festival,
     salesByDay: sales.map((paise, i) => ({ key: addDays(firstKey, i), paise })), forecastSalesPaise,
+  };
+}
+
+export const CLOUD_MAX_AGE_MS = 36 * 3600_000;
+
+interface CloudInsights {
+  meta?: { generatedAt?: number; forecastMethod?: string; forecastStart?: string };
+  forecast?: Record<string, number[]>;
+  basket?: Rule[];
+  segments?: { customerId: string; segment: SegmentName }[];
+}
+
+/**
+ * Merge the nightly cloud model into on-device insights. The cloud forecast
+ * (gradient boosting over the shop's full history) replaces the phone's
+ * Holt-Winters, but reorder quantities are recomputed here against the LIVE
+ * stock, so stock received after the nightly run is respected.
+ */
+export function mergeCloud(local: Insights, cloudRaw: unknown, items: readonly Item[], now: number): Insights {
+  const cloud = (cloudRaw ?? {}) as CloudInsights;
+  const at = cloud.meta?.generatedAt;
+  if (!at || now - at > CLOUD_MAX_AGE_MS || !cloud.forecast || !cloud.meta?.forecastStart) return local;
+  const tomorrow = addDays(local.todayKey, 1);
+  const offset = Math.round((Date.parse(tomorrow) - Date.parse(cloud.meta.forecastStart)) / DAY_MS);
+  if (offset < 0 || offset > 7) return local;
+  const forecasts: Record<string, ItemForecast> = { ...local.forecasts };
+  const reorder: Insights['reorder'] = [];
+  const forecastSalesPaise = new Array(HORIZON).fill(0);
+  for (const item of items) {
+    const base = forecasts[item.sku];
+    const raw = cloud.forecast[item.sku];
+    const series = raw && raw.length > offset ? raw.slice(offset) : null;
+    const fc = series ? Array.from({ length: HORIZON }, (_, h) => Math.max(0, series[Math.min(h, series.length - 1)])) : base?.forecast ?? [];
+    if (series && base) forecasts[item.sku] = { ...base, forecast: fc, method: 'cloud-gradient-boosting' as ForecastResult['method'] };
+    fc.forEach((u, h) => (forecastSalesPaise[h] += u * item.pricePaise));
+    const festive = item.festivalLift >= 1.5 &&
+      Array.from({ length: item.leadTimeDays + 7 }, (_, h) => festivalIntensity(addDays(local.todayKey, h + 1))).some((v) => v > 0.3);
+    const sug = suggestReorder(item, fc, base?.sigma ?? 1, festive);
+    if (sug.reorder) reorder.push({ ...sug, name: item.name });
+  }
+  reorder.sort((a, b) => a.daysOfCover - b.daysOfCover);
+  const segments = { ...local.segments };
+  (cloud.segments ?? []).forEach((s) => (segments[s.customerId] = s.segment));
+  const segmentCounts: Insights['segmentCounts'] = {};
+  Object.values(segments).forEach((s) => (segmentCounts[s] = (segmentCounts[s] ?? 0) + 1));
+  return {
+    ...local, source: 'cloud', forecasts, reorder, forecastSalesPaise, segments, segmentCounts,
+    rules: cloud.basket?.length ? cloud.basket : local.rules,
   };
 }

@@ -2,11 +2,11 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import React, { useEffect, useRef } from 'react';
 import {
-  ActivityIndicator, Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput,
+  ActivityIndicator, Animated, Easing, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput,
   View, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, radius, shadow, space, toneColors, type, type Tone } from './theme';
+import { colors, motion, radius, shadow, space, toneColors, type, type Tone } from './theme';
 import { ToastView } from './toast';
 
 export type IconName = keyof typeof Ionicons.glyphMap;
@@ -34,7 +34,8 @@ export function Tap({ onPress, children, style, haptic = false, disabled, access
   accessibilityLabel?: string; testID?: string;
 }) {
   const scale = useRef(new Animated.Value(1)).current;
-  const to = (v: number) => Animated.spring(scale, { toValue: v, useNativeDriver: true, speed: 40, bounciness: 6 }).start();
+  // a press is a tiny, quick scale down on one easing curve: no bounce
+  const to = (v: number) => Animated.timing(scale, { toValue: v, duration: motion.press, easing: Easing.bezier(0.22, 1, 0.36, 1), useNativeDriver: true }).start();
   // Layout props must live on the Pressable (the flex child); visuals stay on the animated view.
   const { outer, inner } = splitLayout(style);
   return (
@@ -44,7 +45,7 @@ export function Tap({ onPress, children, style, haptic = false, disabled, access
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       disabled={disabled}
-      onPressIn={() => to(0.96)}
+      onPressIn={() => to(0.98)}
       onPressOut={() => to(1)}
       onPress={() => {
         if (haptic) Haptics.selectionAsync().catch(() => undefined);
@@ -98,7 +99,7 @@ export function Badge({ label, tone = 'neutral', icon }: { label: string; tone?:
   return (
     <View style={[styles.badge, { backgroundColor: c.bg }]}>
       {icon && <Ionicons name={icon} size={12} color={c.fg} style={{ marginRight: 4 }} />}
-      <Text style={{ color: c.fg, fontSize: 12, fontWeight: '700' }}>{label}</Text>
+      <Text style={{ color: c.fg, fontSize: 12, fontWeight: '500' }}>{label}</Text>
     </View>
   );
 }
@@ -117,7 +118,7 @@ export function SectionHeader({ title, action, onAction }: { title: string; acti
   return (
     <View style={styles.sectionHeader}>
       <Text style={type.heading}>{title}</Text>
-      {action ? <Tap onPress={onAction}><Text style={[type.small, { color: colors.primary, fontWeight: '700' }]}>{action}</Text></Tap> : null}
+      {action ? <Tap onPress={onAction}><Text style={[type.small, { color: colors.primary, fontWeight: '500' }]}>{action}</Text></Tap> : null}
     </View>
   );
 }
@@ -176,7 +177,7 @@ export function Segmented<T extends string>({ options, value, onChange }: {
         return (
           <Tap key={o.value} onPress={() => onChange(o.value)} haptic style={[styles.segment, on && styles.segmentOn]}>
             {o.icon && <Ionicons name={o.icon} size={16} color={on ? colors.ink : colors.muted} style={{ marginRight: 6 }} />}
-            <Text numberOfLines={1} adjustsFontSizeToFit style={[type.small, { fontWeight: '700', color: on ? colors.ink : colors.muted }]}>{o.label}</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit style={[type.small, { fontWeight: '500', color: on ? colors.ink : colors.muted }]}>{o.label}</Text>
           </Tap>
         );
       })}
@@ -198,7 +199,7 @@ export function Stepper({ value, onMinus, onPlus }: { value: string; onMinus: ()
 export function Sheet({ visible, onClose, title, children }: { visible: boolean; onClose: () => void; title?: string; children: React.ReactNode }) {
   const y = useRef(new Animated.Value(400)).current;
   useEffect(() => {
-    if (visible) Animated.spring(y, { toValue: 0, useNativeDriver: true, bounciness: 4 }).start();
+    if (visible) Animated.timing(y, { toValue: 0, duration: motion.enter, easing: Easing.bezier(0.22, 1, 0.36, 1), useNativeDriver: true }).start();
     else y.setValue(400);
   }, [visible, y]);
   return (
@@ -224,9 +225,21 @@ export function ProgressBar({ value, tone = 'primary' }: { value: number; tone?:
   );
 }
 
-export const IconCircle = ({ name, tone = 'primary', size = 40 }: { name: IconName; tone?: Tone; size?: number }) => (
-  <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: toneColors[tone].bg, alignItems: 'center', justifyContent: 'center' }}>
-    <Ionicons name={name} size={size * 0.5} color={toneColors[tone].fg} />
+/** Icons take their text colour; only a status (success / danger) carries colour. */
+export const IconCircle = ({ name, tone = 'neutral', size = 40 }: { name: IconName; tone?: Tone; size?: number }) => {
+  const c = tone === 'success' || tone === 'danger' ? toneColors[tone] : toneColors.neutral;
+  return (
+    <View style={{ width: size, height: size, borderRadius: size / 4, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
+      <Ionicons name={name} size={Math.round(size * 0.45)} color={c.fg} />
+    </View>
+  );
+};
+
+/** Signature: the ledger stamp shown on every bill (seq + first 8 hash characters). */
+export const HashStamp = ({ seq, hash, signed }: { seq: number; hash: string; signed?: boolean }) => (
+  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+    <Ionicons name={signed ? 'key-outline' : 'link-outline'} size={12} color={colors.muted} style={{ marginRight: 4 }} />
+    <Text style={type.mono} accessibilityLabel={`Bill ${seq}, hash ${hash.slice(0, 8)}`}>{`#${seq} · ${hash.slice(0, 8)}`}</Text>
   </View>
 );
 

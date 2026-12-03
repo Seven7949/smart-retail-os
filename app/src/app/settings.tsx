@@ -39,14 +39,14 @@ export default function SettingsScreen() {
   const saveProfile = () => run(async () => {
     if (upiId && !/^[\w.-]{2,64}@[A-Za-z]{2,32}$/.test(upiId.trim())) throw new Error('UPI ID looks like name@bank');
     await store.updateSettings({ shopName: shopName.trim(), upiId: upiId.trim() });
-  }, t('save') + ' ✓');
+  }, t('save'));
 
   const applyCfg = () => run(async () => {
     const v = validateConfig(cfg);
     if (!v.ok) throw new Error(v.error);
     await store.updateSettings({ cloud: v.config });
     setShowCfg(false);
-  }, 'Cloud configured ✓');
+  }, 'Cloud configured');
 
   // Your login token and shop data go to this address: warn before pointing the app somewhere new.
   const saveCfg = () => {
@@ -111,9 +111,9 @@ export default function SettingsScreen() {
             <Field label={t('email')} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
             {stage !== 'confirm' && <Field label={t('password')} value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" />}
             {stage === 'confirm' && <Field label={t('verifyCode')} value={code} onChangeText={setCode} keyboardType="number-pad" maxLength={8} />}
-            {stage === 'signin' && <Button title={t('signIn')} loading={busy} onPress={() => run(async () => { await store.signIn(email, password); setPassword(''); }, 'Signed in ✓')} />}
+            {stage === 'signin' && <Button title={t('signIn')} loading={busy} onPress={() => run(async () => { await store.signIn(email, password); setPassword(''); }, 'Signed in')} />}
             {stage === 'signup' && <Button title={t('signUp')} loading={busy} onPress={() => run(async () => { await store.signUp(email, password); setStage('confirm'); }, 'Code sent to your email')} />}
-            {stage === 'confirm' && <Button title={t('confirm')} loading={busy} onPress={() => run(async () => { await store.confirmSignUp(email, code); await store.signIn(email, password); setPassword(''); }, 'Account ready ✓')} />}
+            {stage === 'confirm' && <Button title={t('confirm')} loading={busy} onPress={() => run(async () => { await store.confirmSignUp(email, code); await store.signIn(email, password); setPassword(''); }, 'Account ready')} />}
             <Button title="Edit cloud details" variant="ghost" onPress={() => setShowCfg(true)} style={{ marginTop: space.sm }} />
           </>
         )}

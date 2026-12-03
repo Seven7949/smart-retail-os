@@ -23,7 +23,7 @@ export default function TabsLayout() {
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.muted,
         tabBarStyle: { height: 64, paddingBottom: 8, paddingTop: 6, borderTopColor: colors.line, backgroundColor: colors.card },
-        tabBarLabelStyle: { fontSize: 12, fontWeight: '700' },
+        tabBarLabelStyle: { fontSize: 12, fontWeight: '500' },
       }}
     >
       {TABS.map((tab) => (

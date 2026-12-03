@@ -42,7 +42,7 @@ export default function CustomerScreen() {
     setBusy(true);
     try {
       await store.recordUdhaar(customer.customerId, entry, paise);
-      toast(entry === 'payment' ? `${formatRupees(paise)} ✓` : `${t('giveCredit')} ✓`);
+      toast(entry === 'payment' ? `${formatRupees(paise)} received` : `${formatRupees(paise)} credit added`);
       setEntry(null);
       setAmount('');
     } catch (e) {

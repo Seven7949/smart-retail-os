@@ -3,7 +3,7 @@ import { verifyChain, buildChain } from '../../domain/ledger';
 import { associationRules, frequentItemsets } from '../apriori';
 import { addDays, dayKey, dayOfWeek, festivalIntensity, keyToTs, upcomingFestival } from '../calendar';
 import { forecastSeries } from '../forecast';
-import { computeInsights, dailyUnits } from '../insights';
+import { computeInsights, dailyUnits, mergeCloud } from '../insights';
 import { bestKMeans, kmeans, mulberry32, silhouette, standardize } from '../kmeans';
 import { normInv, roundToPack, serviceZ, suggestReorder } from '../reorder';
 import { riskFeatures, scoreRisk } from '../udhaarRisk';
@@ -199,5 +199,36 @@ describe('demo shop + full insights', () => {
   test('dailyUnits ignores bills outside the window', () => {
     const { sales } = dailyUnits([{ billId: 'x', createdAt: NOW - 400 * DAY, customerId: null, items: [], paymentMode: 'cash', totalPaise: 5 }], dayKey(NOW));
     expect(sales.every((s) => s === 0)).toBe(true);
+  });
+});
+
+describe('cloud merge', () => {
+  const shop = generateDemoShop(NOW);
+  const local = computeInsights(shop.bills, shop.items, shop.customers, shop.udhaar, NOW);
+  const today = dayKey(NOW);
+  const cloud = (ageMs: number) => ({
+    meta: { generatedAt: NOW - ageMs, forecastStart: today, forecastMethod: 'gradient-boosting' },
+    forecast: { 'milk-amul-500': new Array(15).fill(500), 'salt-tata-1': new Array(15).fill(0) },
+    basket: [{ if: ['tea-tata-250'], then: ['sugar-1'], support: 0.1, confidence: 0.6, lift: 3 }],
+    segments: [{ customerId: 'c_001', segment: 'Champions' }],
+  });
+
+  test('fresh cloud forecasts replace device ones and drive reorder with live stock', () => {
+    const merged = mergeCloud(local, cloud(3600_000), shop.items, NOW);
+    expect(merged.source).toBe('cloud');
+    expect(merged.forecasts['milk-amul-500'].forecast[0]).toBe(500);
+    expect(merged.forecasts['milk-amul-500'].method).toBe('cloud-gradient-boosting');
+    expect(merged.reorder.find((r) => r.sku === 'milk-amul-500')!.orderUnits).toBeGreaterThan(400);
+    expect(merged.forecastSalesPaise[0]).toBeGreaterThan(500 * 2900); // revenue forecast follows the cloud model
+    expect(merged.rules[0].lift).toBe(3);
+    expect(merged.segments.c_001).toBe('Champions');
+    // items the cloud did not forecast keep the device forecast
+    expect(merged.forecasts['sugar-1'].forecast).toEqual(local.forecasts['sugar-1'].forecast);
+  });
+
+  test('stale, missing or misaligned cloud data is ignored', () => {
+    expect(mergeCloud(local, cloud(40 * 3600_000), shop.items, NOW)).toBe(local);
+    expect(mergeCloud(local, null, shop.items, NOW)).toBe(local);
+    expect(mergeCloud(local, { ...cloud(0), meta: { generatedAt: NOW, forecastStart: '2020-01-01' } }, shop.items, NOW)).toBe(local);
   });
 });

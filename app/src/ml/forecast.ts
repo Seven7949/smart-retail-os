@@ -11,7 +11,7 @@ import { addDays, dayOfWeek, festivalIntensity } from './calendar';
 export interface ForecastResult {
   readonly forecast: number[];
   readonly sigma: number;
-  readonly method: 'holt-winters+festivals' | 'average';
+  readonly method: 'holt-winters+festivals' | 'average' | 'cloud-gradient-boosting';
   /** 1 - WAPE on a 14-day backtest (null when history is too short). */
   readonly accuracy: number | null;
   readonly baselineAccuracy: number | null;
